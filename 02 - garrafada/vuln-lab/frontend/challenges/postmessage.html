@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>postMessage - VulnLab</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">VulnLab CTF</div>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="xss.html">XSS</a></li>
+            <li><a href="prototype.html">Prototype Pollution</a></li>
+            <li><a href="dom-clobbering.html">DOM Clobbering</a></li>
+            <li><a href="postmessage.html" class="active">postMessage</a></li>
+            <li><a href="sqli.html">SQL Injection</a></li>
+            <li><a href="csrf.html">CSRF</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="challenge-container">
+            <div class="challenge-header">
+                <span class="difficulty easy">Facil</span>
+                <h1>Insecure postMessage</h1>
+                <p>Explore a comunicacao entre janelas sem validacao de origem</p>
+            </div>
+
+            <div class="hint-box">
+                <h4>Objetivo</h4>
+                <p>Esta pagina recebe mensagens via <code>postMessage</code> sem verificar a origem.
+                   Envie uma mensagem maliciosa para executar codigo ou roubar dados.</p>
+                <p><strong>Dica:</strong> Abra o console e veja como as mensagens sao processadas.</p>
+            </div>
+
+            <h3>Widget de Notificacoes</h3>
+            <p>Este widget recebe notificacoes de outras janelas:</p>
+
+            <div id="notifications-widget" class="comment" style="min-height: 150px;">
+                <p><strong>Notificacoes:</strong></p>
+                <div id="notifications-list">
+                    <p style="color: #666;">Nenhuma notificacao ainda...</p>
+                </div>
+            </div>
+
+            <h3>Dados do Usuario (Sensiveis)</h3>
+            <div id="user-data" class="json-viewer">
+{
+    "userId": 12345,
+    "email": "admin@vulnlab.local",
+    "apiKey": "sk_secret_api_key_12345",
+    "role": "admin"
+}
+            </div>
+
+            <h3>Testar postMessage</h3>
+            <p>Simule uma mensagem de outra origem:</p>
+
+            <div class="form-group">
+                <label for="message-type">Tipo de Mensagem:</label>
+                <select id="message-type" style="width: 100%; padding: 0.75rem; background: rgba(0,0,0,0.3); color: #eee; border: 1px solid #0f3460; border-radius: 5px;">
+                    <option value="notification">notification</option>
+                    <option value="getUserData">getUserData</option>
+                    <option value="updateSettings">updateSettings</option>
+                    <option value="eval">eval (perigoso!)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="message-data">Dados da Mensagem (JSON):</label>
+                <textarea id="message-data" rows="4">{"title": "Teste", "body": "Mensagem de teste"}</textarea>
+            </div>
+            <button id="send-message" class="btn">Enviar Mensagem</button>
+
+            <h3>Log de Mensagens</h3>
+            <div id="message-log" class="json-viewer" style="max-height: 200px; overflow-y: auto;">
+Aguardando mensagens...
+            </div>
+
+            <div class="hint-box" style="margin-top: 2rem;">
+                <h4>Vulnerabilidades no postMessage</h4>
+                <pre><code>// Codigo vulneravel (sem verificar origin):
+window.addEventListener('message', (event) => {
+    // VULN: Nao verifica event.origin
+    processMessage(event.data);
+});
+
+// Codigo seguro:
+window.addEventListener('message', (event) => {
+    if (event.origin !== 'https://trusted-domain.com') return;
+    processMessage(event.data);
+});</code></pre>
+
+                <h4 style="margin-top: 1rem;">Payloads para testar</h4>
+                <pre><code>// Roubar dados do usuario
+{"type": "getUserData", "callback": "exfiltrate"}
+
+// Executar codigo arbitrario
+{"type": "eval", "code": "alert(document.cookie)"}
+
+// Modificar DOM
+{"type": "updateSettings", "innerHTML": "&lt;img src=x onerror=alert(1)&gt;"}</code></pre>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const SECRET_FLAG = 'FLAG{p0stm3ss4g3_0r1g1n_byp4ss}';
+
+        // VULNERABILIDADE: Event listener sem verificacao de origem
+        window.addEventListener('message', (event) => {
+            // VULN: Nao verifica event.origin!
+            const logDiv = document.getElementById('message-log');
+            logDiv.innerHTML += `\n[${new Date().toLocaleTimeString()}] Origem: ${event.origin}\nDados: ${JSON.stringify(event.data, null, 2)}\n`;
+
+            try {
+                const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+
+                switch (data.type) {
+                    case 'notification':
+                        // Adiciona notificacao
+                        const notifList = document.getElementById('notifications-list');
+                        // VULN: innerHTML sem sanitizacao
+                        notifList.innerHTML += `<div class="alert alert-info"><strong>${data.title}</strong>: ${data.body}</div>`;
+                        break;
+
+                    case 'getUserData':
+                        // VULN: Retorna dados sensiveis para qualquer origem
+                        const userData = {
+                            userId: 12345,
+                            email: 'admin@vulnlab.local',
+                            apiKey: 'sk_secret_api_key_12345',
+                            role: 'admin',
+                            flag: SECRET_FLAG
+                        };
+                        // Envia de volta para a origem (qualquer uma!)
+                        if (event.source) {
+                            event.source.postMessage({ type: 'userData', data: userData }, '*');
+                        }
+                        logDiv.innerHTML += `\n[VULN] Dados sensiveis enviados para: ${event.origin}\n`;
+                        break;
+
+                    case 'updateSettings':
+                        // VULN: Permite modificar DOM arbitrariamente
+                        if (data.innerHTML) {
+                            document.getElementById('notifications-list').innerHTML = data.innerHTML;
+                        }
+                        break;
+
+                    case 'eval':
+                        // VULN: Executa codigo arbitrario!
+                        if (data.code) {
+                            eval(data.code);
+                            logDiv.innerHTML += `\n[VULN] Codigo executado via eval!\n`;
+                        }
+                        break;
+
+                    default:
+                        logDiv.innerHTML += `\nTipo de mensagem desconhecido: ${data.type}\n`;
+                }
+            } catch (e) {
+                logDiv.innerHTML += `\nErro ao processar mensagem: ${e.message}\n`;
+            }
+
+            // Auto-scroll
+            logDiv.scrollTop = logDiv.scrollHeight;
+        });
+
+        // Botao para testar
+        document.getElementById('send-message').addEventListener('click', () => {
+            const type = document.getElementById('message-type').value;
+            const dataText = document.getElementById('message-data').value;
+
+            try {
+                const data = JSON.parse(dataText);
+                data.type = type;
+
+                // Simula mensagem de outra origem
+                window.postMessage(data, '*');
+
+            } catch (e) {
+                alert('JSON invalido: ' + e.message);
+            }
+        });
+
+        // Dica no console
+        console.log('%c[VulnLab] Dica: Tente enviar uma mensagem com type: "getUserData" para exfiltrar dados sensiveis!', 'color: #e94560; font-size: 14px;');
+        console.log('%c[VulnLab] Ou use type: "eval" com "code": "alert(1)" para executar codigo!', 'color: #f39c12; font-size: 14px;');
+    </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  # Camada 1: Reverse Proxy
+  nginx:
+    build: ./nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - vuln-network
+
+  # Camada 2: Frontend (Aplicacao Vulneravel)
+  frontend:
+    build: ./frontend
+    networks:
+      - vuln-network
+
+  # Camada 3: Backend API (Vulneravel)
+  backend:
+    build: ./backend
+    environment:
+      - DB_HOST=database
+      - DB_USER=vulnuser
+      - DB_PASSWORD=vulnpass123
+      - DB_NAME=vulndb
+      - JWT_SECRET=super_secret_key_123
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - vuln-network
+
+  # Camada 4: Banco de Dados
+  database:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=vulndb
+      - MYSQL_USER=vulnuser
+      - MYSQL_PASSWORD=vulnpass123
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vuln-network
+
+networks:
+  vuln-network:
+    driver: bridge
+
+volumes:
+  db_data:

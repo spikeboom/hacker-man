@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XSS Challenge - VulnLab</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">VulnLab CTF</div>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="xss.html" class="active">XSS</a></li>
+            <li><a href="prototype.html">Prototype Pollution</a></li>
+            <li><a href="dom-clobbering.html">DOM Clobbering</a></li>
+            <li><a href="postmessage.html">postMessage</a></li>
+            <li><a href="sqli.html">SQL Injection</a></li>
+            <li><a href="csrf.html">CSRF</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="challenge-container">
+            <div class="challenge-header">
+                <span class="difficulty easy">Facil</span>
+                <h1>XSS Stored - Mural de Comentarios</h1>
+                <p>Os comentarios sao salvos no banco e exibidos sem sanitizacao</p>
+            </div>
+
+            <div class="hint-box">
+                <h4>Objetivo</h4>
+                <p>Injete um script que exiba um alert com "XSS" ou roube o cookie do usuario.</p>
+                <p><strong>Dica:</strong> O que acontece se voce colocar <code>&lt;script&gt;</code> no comentario?</p>
+            </div>
+
+            <h3>Deixe seu comentario</h3>
+            <form id="comment-form">
+                <div class="form-group">
+                    <label for="username">Nome:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="comment">Comentario:</label>
+                    <textarea id="comment" name="comment" required></textarea>
+                </div>
+                <button type="submit" class="btn">Enviar Comentario</button>
+            </form>
+
+            <h3>Comentarios</h3>
+            <div id="comments-list" class="comments-list">
+                <p>Carregando comentarios...</p>
+            </div>
+
+            <div class="hint-box" style="margin-top: 2rem;">
+                <h4>Payloads para testar</h4>
+                <pre><code>&lt;script&gt;alert('XSS')&lt;/script&gt;
+
+&lt;img src=x onerror="alert('XSS')"&gt;
+
+&lt;svg onload="alert(document.cookie)"&gt;
+
+&lt;body onload="alert('XSS')"&gt;
+
+&lt;script&gt;fetch('/api/admin/flags').then(r=>r.json()).then(d=>alert(JSON.stringify(d)))&lt;/script&gt;</code></pre>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script>
+        // API_URL já definido em main.js
+
+        // Load comments
+        async function loadComments() {
+            try {
+                const response = await fetch(`${API_URL}/comments`);
+                const comments = await response.json();
+
+                const container = document.getElementById('comments-list');
+
+                if (comments.length === 0) {
+                    container.innerHTML = '<p>Nenhum comentario ainda. Seja o primeiro!</p>';
+                    return;
+                }
+
+                // VULNERABILIDADE: innerHTML sem sanitizacao
+                container.innerHTML = comments.map(c => `
+                    <div class="comment">
+                        <span class="comment-author">${c.username}</span>
+                        <span class="comment-date">${new Date(c.created_at).toLocaleString()}</span>
+                        <p>${c.comment}</p>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error('Erro ao carregar comentarios:', err);
+            }
+        }
+
+        // Submit comment
+        document.getElementById('comment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const comment = document.getElementById('comment').value;
+
+            try {
+                const response = await fetch(`${API_URL}/comments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, comment })
+                });
+
+                if (response.ok) {
+                    document.getElementById('comment-form').reset();
+                    loadComments();
+                }
+            } catch (err) {
+                console.error('Erro ao enviar comentario:', err);
+            }
+        });
+
+        // Load on page load
+        loadComments();
+    </script>
+</body>
+</html>

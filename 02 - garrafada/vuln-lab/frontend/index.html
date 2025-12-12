@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnLab - Laboratorio de Seguranca Web</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">VulnLab CTF</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="challenges/xss.html">XSS</a></li>
+            <li><a href="challenges/prototype.html">Prototype Pollution</a></li>
+            <li><a href="challenges/dom-clobbering.html">DOM Clobbering</a></li>
+            <li><a href="challenges/postmessage.html">postMessage</a></li>
+            <li><a href="challenges/sqli.html">SQL Injection</a></li>
+            <li><a href="challenges/csrf.html">CSRF</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <h1>Bem-vindo ao VulnLab</h1>
+            <p>Um laboratorio de seguranca web para aprender sobre vulnerabilidades JavaScript</p>
+        </header>
+
+        <section class="challenges-grid">
+            <div class="challenge-card">
+                <div class="difficulty easy">Facil</div>
+                <h3>XSS Stored</h3>
+                <p>Injete scripts maliciosos no mural de comentarios</p>
+                <a href="challenges/xss.html" class="btn">Iniciar</a>
+            </div>
+
+            <div class="challenge-card">
+                <div class="difficulty medium">Medio</div>
+                <h3>Prototype Pollution</h3>
+                <p>Manipule o prototype de objetos para escalar privilegios</p>
+                <a href="challenges/prototype.html" class="btn">Iniciar</a>
+            </div>
+
+            <div class="challenge-card">
+                <div class="difficulty medium">Medio</div>
+                <h3>DOM Clobbering</h3>
+                <p>Sobrescreva variaveis globais via elementos HTML</p>
+                <a href="challenges/dom-clobbering.html" class="btn">Iniciar</a>
+            </div>
+
+            <div class="challenge-card">
+                <div class="difficulty easy">Facil</div>
+                <h3>Insecure postMessage</h3>
+                <p>Explore comunicacao entre janelas sem validacao</p>
+                <a href="challenges/postmessage.html" class="btn">Iniciar</a>
+            </div>
+
+            <div class="challenge-card">
+                <div class="difficulty medium">Medio</div>
+                <h3>SQL Injection</h3>
+                <p>Extraia dados do banco atraves de injecao SQL</p>
+                <a href="challenges/sqli.html" class="btn">Iniciar</a>
+            </div>
+
+            <div class="challenge-card">
+                <div class="difficulty easy">Facil</div>
+                <h3>CSRF</h3>
+                <p>Forje requisicoes em nome de usuarios autenticados</p>
+                <a href="challenges/csrf.html" class="btn">Iniciar</a>
+            </div>
+        </section>
+
+        <section class="scoreboard">
+            <h2>Suas Flags</h2>
+            <div id="flags-container">
+                <p>Nenhuma flag capturada ainda...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>VulnLab - Apenas para fins educacionais</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

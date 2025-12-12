@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototype Pollution - VulnLab</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">VulnLab CTF</div>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="xss.html">XSS</a></li>
+            <li><a href="prototype.html" class="active">Prototype Pollution</a></li>
+            <li><a href="dom-clobbering.html">DOM Clobbering</a></li>
+            <li><a href="postmessage.html">postMessage</a></li>
+            <li><a href="sqli.html">SQL Injection</a></li>
+            <li><a href="csrf.html">CSRF</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="challenge-container">
+            <div class="challenge-header">
+                <span class="difficulty medium">Medio</span>
+                <h1>Prototype Pollution</h1>
+                <p>Manipule o prototype de objetos JavaScript para escalar privilegios</p>
+            </div>
+
+            <div class="hint-box">
+                <h4>Objetivo</h4>
+                <p>O backend usa <code>lodash.merge()</code> para processar configuracoes.
+                   Pollua o prototype para definir <code>isAdmin: true</code> em todos os objetos.</p>
+                <p><strong>Dica:</strong> O que acontece se voce enviar <code>__proto__</code> no JSON?</p>
+            </div>
+
+            <h3>Atualizar Configuracoes</h3>
+            <p>Envie um JSON com suas configuracoes de usuario:</p>
+
+            <div class="form-group">
+                <label for="settings-json">JSON de Configuracoes:</label>
+                <textarea id="settings-json" rows="6">{
+  "theme": "dark",
+  "notifications": true
+}</textarea>
+            </div>
+            <button id="send-settings" class="btn">Enviar Configuracoes</button>
+
+            <h3>Resposta do Servidor</h3>
+            <div id="response" class="json-viewer">Aguardando envio...</div>
+
+            <h3>Verificar Acesso Admin</h3>
+            <p>Apos poluir o prototype, tente acessar as flags de admin:</p>
+            <button id="check-admin" class="btn btn-secondary">Verificar Flags Admin</button>
+            <div id="admin-response" class="json-viewer" style="margin-top: 1rem;">Aguardando...</div>
+
+            <div class="hint-box" style="margin-top: 2rem;">
+                <h4>Payload para testar</h4>
+                <pre><code>{
+  "__proto__": {
+    "isAdmin": true
+  }
+}
+
+// Ou usando constructor
+{
+  "constructor": {
+    "prototype": {
+      "isAdmin": true
+    }
+  }
+}</code></pre>
+                <p style="margin-top: 1rem;"><strong>Como funciona:</strong></p>
+                <ul>
+                    <li>O <code>lodash.merge()</code> faz merge recursivo de objetos</li>
+                    <li><code>__proto__</code> e uma propriedade especial que aponta para o prototype</li>
+                    <li>Ao fazer merge com <code>__proto__</code>, voce modifica <code>Object.prototype</code></li>
+                    <li>Todos os objetos criados depois herdam as propriedades poluidas</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/main.js"></script>
+    <script>
+        const API_URL = '/api';
+
+        document.getElementById('send-settings').addEventListener('click', async () => {
+            const jsonText = document.getElementById('settings-json').value;
+            const responseDiv = document.getElementById('response');
+
+            try {
+                const settings = JSON.parse(jsonText);
+
+                const response = await fetch(`${API_URL}/settings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+
+                const data = await response.json();
+                responseDiv.textContent = JSON.stringify(data, null, 2);
+
+                // Verifica se isAdmin foi definido
+                if (data.isAdmin === true) {
+                    responseDiv.innerHTML += '\n\n<span style="color: #27ae60;">SUCESSO! Prototype poluido! isAdmin = true</span>';
+                }
+
+            } catch (err) {
+                responseDiv.textContent = `Erro: ${err.message}`;
+            }
+        });
+
+        document.getElementById('check-admin').addEventListener('click', async () => {
+            const responseDiv = document.getElementById('admin-response');
+
+            try {
+                const response = await fetch(`${API_URL}/admin/flags`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    responseDiv.innerHTML = `<span style="color: #27ae60;">PARABENS! Flags capturadas:</span>\n${JSON.stringify(data, null, 2)}`;
+
+                    // Salvar flag
+                    if (data.flags && data.flags.prototype) {
+                        saveFlag('Prototype Pollution', data.flags.prototype);
+                    }
+                } else {
+                    responseDiv.textContent = JSON.stringify(data, null, 2);
+                }
+
+            } catch (err) {
+                responseDiv.textContent = `Erro: ${err.message}`;
+            }
+        });
+    </script>
+</body>
+</html>
