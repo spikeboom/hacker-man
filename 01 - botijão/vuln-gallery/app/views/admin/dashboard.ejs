@@ -1,0 +1,113 @@
+<%- include('../layout', { body: `
+  <h1 style="color: #ff6b6b; margin-bottom: 20px;">Admin Dashboard</h1>
+
+  <div class="alert alert-warning">
+    <strong>Warning:</strong> This area contains sensitive administrative functions.
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px;">
+
+    <div class="card">
+      <h3 style="color: #00d4ff;">Statistics</h3>
+      <p style="font-size: 2em; margin: 15px 0;">${typeof imageCount !== 'undefined' ? imageCount : 0}</p>
+      <p style="color: #aaa;">Total Images</p>
+    </div>
+
+    <div class="card">
+      <h3 style="color: #00d4ff;">Environment</h3>
+      <p><strong>Node:</strong> ${typeof envInfo !== 'undefined' ? envInfo.nodeEnv : 'N/A'}</p>
+      <p><strong>DB Host:</strong> ${typeof envInfo !== 'undefined' ? envInfo.dbHost : 'N/A'}</p>
+    </div>
+
+    <div class="card">
+      <h3 style="color: #00d4ff;">Quick Actions</h3>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+        <a href="/admin/config" class="btn" style="text-align: center;">View Config</a>
+        <a href="/admin/secrets" class="btn" style="text-align: center; background: #e17055;">View Secrets</a>
+        <a href="/admin/template" class="btn" style="text-align: center; background: #6c5ce7;">Template Editor</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 30px;">
+    <h3 style="color: #00d4ff; margin-bottom: 15px;">Users</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${typeof users !== 'undefined' ? users.map(u => `
+          <tr>
+            <td>${u.id}</td>
+            <td>${u.username}</td>
+            <td>${u.email}</td>
+            <td><span style="color: ${u.role === 'admin' ? '#ff6b6b' : '#4cd137'};">${u.role}</span></td>
+            <td>${new Date(u.created_at).toLocaleDateString()}</td>
+            <td>
+              ${u.role !== 'admin' ? `
+                <button onclick="promoteUser(${u.id})" class="btn" style="font-size: 0.7em; padding: 3px 8px;">Promote</button>
+              ` : ''}
+              <button onclick="deleteUser(${u.id})" class="btn btn-danger" style="font-size: 0.7em; padding: 3px 8px;">Delete</button>
+            </td>
+          </tr>
+        `).join('') : '<tr><td colspan="6">No users</td></tr>'}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-top: 30px;">
+    <h3 style="color: #ff6b6b; margin-bottom: 15px;">SQL Console</h3>
+    <form id="sqlForm">
+      <textarea id="sqlQuery" rows="4" placeholder="Enter SQL query..."></textarea>
+      <button type="submit" class="btn" style="margin-top: 10px;">Execute</button>
+    </form>
+    <pre id="sqlResult" style="margin-top: 15px; display: none;"></pre>
+  </div>
+
+  <div class="hint" style="margin-top: 30px;">
+    <strong>Admin Vulnerabilities:</strong>
+    <ul style="margin-top: 10px; margin-left: 20px;">
+      <li><code>/admin/config</code> - Exposes all environment variables including passwords</li>
+      <li><code>/admin/template?greeting=&lt;%=process.env.SECRET_KEY%&gt;</code> - SSTI!</li>
+      <li><code>/admin/query</code> - Execute arbitrary SQL</li>
+      <li>Bypass admin auth with header: <code>X-Admin-Token: FLAG{4dm1n_t0k3n_3xp0s3d}</code></li>
+    </ul>
+  </div>
+
+  <script>
+    function promoteUser(id) {
+      fetch('/admin/users/' + id + '/promote', { method: 'POST' })
+        .then(r => r.json())
+        .then(d => { alert(d.message); location.reload(); });
+    }
+
+    function deleteUser(id) {
+      if (confirm('Delete this user?')) {
+        fetch('/admin/users/' + id, { method: 'DELETE' })
+          .then(r => r.json())
+          .then(d => { alert(d.message); location.reload(); });
+      }
+    }
+
+    document.getElementById('sqlForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      fetch('/admin/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql: document.getElementById('sqlQuery').value })
+      })
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('sqlResult').style.display = 'block';
+        document.getElementById('sqlResult').textContent = JSON.stringify(d, null, 2);
+      });
+    });
+  </script>
+` }) %>

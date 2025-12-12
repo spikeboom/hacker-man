@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.log
+.DS_Store
+app/public/uploads/*
+!app/public/uploads/.gitkeep
+postgres_data/

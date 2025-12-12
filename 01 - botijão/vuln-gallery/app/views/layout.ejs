@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Vuln Gallery' %></title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #eee;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    nav {
+      background: rgba(0,0,0,0.3);
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #333;
+    }
+    nav a {
+      color: #00d4ff;
+      text-decoration: none;
+      margin-right: 20px;
+      transition: color 0.3s;
+    }
+    nav a:hover { color: #fff; }
+    .logo {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #ff6b6b;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #00d4ff;
+      color: #000;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+    .btn:hover { background: #00a8cc; transform: translateY(-2px); }
+    .btn-danger { background: #ff6b6b; }
+    .btn-danger:hover { background: #ee5a5a; }
+    .card {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 15px 0;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .alert {
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+    }
+    .alert-success { background: rgba(0,255,0,0.2); border: 1px solid #0f0; }
+    .alert-error { background: rgba(255,0,0,0.2); border: 1px solid #f00; }
+    .alert-warning { background: rgba(255,255,0,0.2); border: 1px solid #ff0; }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 1px solid #444;
+      border-radius: 5px;
+      background: rgba(0,0,0,0.3);
+      color: #fff;
+    }
+    input:focus, textarea:focus { outline: none; border-color: #00d4ff; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #333;
+    }
+    th { background: rgba(0,0,0,0.3); color: #00d4ff; }
+    tr:hover { background: rgba(255,255,255,0.05); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .hint {
+      background: rgba(255,215,0,0.1);
+      border-left: 4px solid gold;
+      padding: 10px 15px;
+      margin: 10px 0;
+      font-size: 0.9em;
+    }
+    code {
+      background: rgba(0,0,0,0.5);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: monospace;
+    }
+    pre {
+      background: rgba(0,0,0,0.5);
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      margin-top: 40px;
+      border-top: 1px solid #333;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div>
+      <span class="logo">VulnGallery</span>
+      <a href="/">Home</a>
+      <a href="/gallery">Gallery</a>
+      <a href="/search">Search</a>
+      <% if (typeof user !== 'undefined' && user) { %>
+        <a href="/image/upload">Upload</a>
+        <% if (user.role === 'admin') { %>
+          <a href="/admin" style="color: #ff6b6b;">Admin</a>
+        <% } %>
+      <% } %>
+    </div>
+    <div>
+      <% if (typeof user !== 'undefined' && user) { %>
+        <span style="margin-right: 15px;">Welcome, <%= user.username %></span>
+        <a href="/logout" class="btn btn-danger">Logout</a>
+      <% } else { %>
+        <a href="/login" class="btn">Login</a>
+        <a href="/register" class="btn" style="background: #6c5ce7;">Register</a>
+      <% } %>
+    </div>
+  </nav>
+
+  <div class="container">
+    <%- body %>
+  </div>
+
+  <footer>
+    <p>VulnGallery - Intentionally Vulnerable Application</p>
+    <p style="color: #ff6b6b; margin-top: 10px;">FOR EDUCATIONAL PURPOSES ONLY</p>
+  </footer>
+</body>
+</html>

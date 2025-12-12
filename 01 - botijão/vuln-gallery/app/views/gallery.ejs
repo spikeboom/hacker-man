@@ -1,0 +1,40 @@
+<%- include('layout', { body: `
+  <h1 style="margin-bottom: 20px;">Image Gallery</h1>
+
+  ${typeof message !== 'undefined' && message ? '<div class="alert alert-success">' + message + '</div>' : ''}
+  ${typeof error !== 'undefined' && error ? '<div class="alert alert-error">' + error + '</div>' : ''}
+
+  <div style="margin-bottom: 30px;">
+    <a href="/image/upload" class="btn">Upload Image</a>
+    <a href="/search" class="btn" style="background: #6c5ce7;">Search Users</a>
+  </div>
+
+  <div class="hint">
+    <strong>Hint:</strong> Check out these endpoints:
+    <ul style="margin-top: 5px; margin-left: 20px;">
+      <li><code>/gallery/download?file=</code> - Download files</li>
+      <li><code>/gallery/view?file=</code> - View file contents</li>
+      <li><code>/gallery/list?dir=</code> - List directories</li>
+    </ul>
+    What happens if you try <code>../../../etc/passwd</code>?
+  </div>
+
+  <div class="grid" style="margin-top: 30px;">
+    ${(typeof images !== 'undefined' && images.length > 0) ?
+      images.map(img => `
+        <div class="card">
+          <img src="/uploads/${img.filename}"
+               style="width: 100%; height: 200px; object-fit: cover; border-radius: 5px;"
+               onerror="this.src='data:image/svg+xml,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 100 100&quot;><rect fill=&quot;%23333&quot; width=&quot;100&quot; height=&quot;100&quot;/><text x=&quot;50&quot; y=&quot;50&quot; fill=&quot;%23666&quot; text-anchor=&quot;middle&quot; dy=&quot;.3em&quot;>No Image</text></svg>'">
+          <h3 style="margin-top: 15px;">${img.title || 'Untitled'}</h3>
+          <p style="color: #aaa; font-size: 0.9em;">By: ${img.owner_name || 'Unknown'}</p>
+          <div style="margin-top: 10px;">
+            <a href="/gallery/${img.id}" class="btn" style="font-size: 0.8em; padding: 5px 10px;">View</a>
+            <a href="/gallery/download?file=${img.filename}" class="btn" style="font-size: 0.8em; padding: 5px 10px; background: #6c5ce7;">Download</a>
+          </div>
+        </div>
+      `).join('') :
+      '<div class="card" style="grid-column: 1/-1; text-align: center;"><p>No images yet. Be the first to upload!</p></div>'
+    }
+  </div>
+` }) %>

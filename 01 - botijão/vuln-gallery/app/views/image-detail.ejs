@@ -1,0 +1,41 @@
+<%- include('layout', { body: `
+  <div style="max-width: 800px; margin: 0 auto;">
+    <a href="/gallery" style="color: #00d4ff;">&larr; Back to Gallery</a>
+
+    <div class="card" style="margin-top: 20px;">
+      <img src="/uploads/${image.filename}"
+           style="width: 100%; max-height: 500px; object-fit: contain; border-radius: 5px;"
+           onerror="this.style.display='none'">
+
+      <h1 style="margin-top: 20px;">${image.title || 'Untitled'}</h1>
+
+      <p style="color: #aaa; margin: 10px 0;">
+        Uploaded by <strong>${image.owner_name || 'Unknown'}</strong>
+        on ${new Date(image.created_at).toLocaleDateString()}
+      </p>
+
+      ${image.description ? `<p style="margin-top: 15px;">${image.description}</p>` : ''}
+
+      <div style="margin-top: 20px; display: flex; gap: 10px;">
+        <a href="/gallery/download?file=${image.filename}" class="btn">Download</a>
+        <a href="/gallery/view?file=${image.filename}" class="btn" style="background: #6c5ce7;">View Raw</a>
+        <a href="/image/metadata?file=${image.filename}" class="btn" style="background: #e17055;">Metadata</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 20px;">
+      <h3 style="color: #00d4ff;">Image Processing</h3>
+      <p style="color: #aaa; margin: 10px 0;">Try resizing this image:</p>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="/image/resize?file=${image.filename}&w=100&h=100" class="btn" style="font-size: 0.8em;">100x100</a>
+        <a href="/image/resize?file=${image.filename}&w=300&h=200" class="btn" style="font-size: 0.8em;">300x200</a>
+        <a href="/image/resize?file=${image.filename}&w=800" class="btn" style="font-size: 0.8em;">800px wide</a>
+      </div>
+    </div>
+
+    <div class="hint" style="margin-top: 20px;">
+      <strong>Hint:</strong> The file parameter in these URLs might be vulnerable to path traversal!
+    </div>
+  </div>
+` }) %>

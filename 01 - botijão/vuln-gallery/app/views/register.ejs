@@ -1,0 +1,31 @@
+<%- include('layout', { body: `
+  <div style="max-width: 400px; margin: 50px auto;">
+    <h1 style="text-align: center; margin-bottom: 30px;">Register</h1>
+
+    ${typeof error !== 'undefined' && error ? '<div class="alert alert-error">' + error + '</div>' : ''}
+
+    <div class="card">
+      <form method="POST" action="/register">
+        <label>Username</label>
+        <input type="text" name="username" required placeholder="Choose username">
+
+        <label>Email</label>
+        <input type="email" name="email" required placeholder="your@email.com">
+
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="Choose password">
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Register</button>
+      </form>
+
+      <p style="text-align: center; margin-top: 20px; color: #aaa;">
+        Already have an account? <a href="/login">Login</a>
+      </p>
+    </div>
+
+    <div class="hint" style="margin-top: 30px;">
+      <strong>Hint:</strong> Registration is also vulnerable to SQL injection...<br>
+      Can you inject yourself as admin?
+    </div>
+  </div>
+` }) %>

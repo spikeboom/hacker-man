@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl.exe -s \"http://localhost/image/metadata?file=test%22;id;%23\")",
+      "Bash(curl.exe:*)",
+      "Bash(docker compose:*)"
+    ]
+  }
+}

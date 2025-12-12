@@ -1,0 +1,65 @@
+<%- include('layout', { body: `
+  <div style="text-align: center; padding: 50px 0;">
+    <h1 style="font-size: 3em; margin-bottom: 20px;">Welcome to <span style="color: #ff6b6b;">VulnGallery</span></h1>
+    <p style="font-size: 1.2em; color: #aaa; margin-bottom: 40px;">
+      A deliberately vulnerable image gallery for security testing
+    </p>
+
+    ${typeof message !== 'undefined' && message ? '<div class="alert alert-success">' + message + '</div>' : ''}
+
+    <div class="card" style="text-align: left; max-width: 800px; margin: 0 auto;">
+      <h2 style="color: #00d4ff; margin-bottom: 20px;">Challenge Objectives</h2>
+
+      <div class="hint">
+        <strong>Difficulty Levels:</strong>
+        <ul style="margin-top: 10px; margin-left: 20px;">
+          <li><span style="color: #4cd137;">Easy</span> - SQL Injection to bypass login</li>
+          <li><span style="color: #ffa502;">Medium</span> - Path Traversal to read sensitive files</li>
+          <li><span style="color: #ff6b6b;">Hard</span> - Command Injection for RCE</li>
+          <li><span style="color: #8e44ad;">Expert</span> - Chain vulnerabilities to get all flags</li>
+        </ul>
+      </div>
+
+      <h3 style="margin-top: 30px; color: #00d4ff;">Flags to Find:</h3>
+      <ul style="margin-left: 20px; line-height: 2;">
+        <li>FLAG in database secrets table</li>
+        <li>FLAG in environment variables</li>
+        <li>FLAG in filesystem (/flag.txt)</li>
+        <li>FLAG in /etc/app/master.conf</li>
+        <li>FLAG via SSRF to internal API</li>
+      </ul>
+
+      <h3 style="margin-top: 30px; color: #00d4ff;">Vulnerabilities to Explore:</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+        <div class="card">
+          <strong style="color: #ff6b6b;">SQL Injection</strong>
+          <p style="font-size: 0.9em; color: #aaa;">Login, Register, Search</p>
+        </div>
+        <div class="card">
+          <strong style="color: #ff6b6b;">Path Traversal</strong>
+          <p style="font-size: 0.9em; color: #aaa;">File download/view</p>
+        </div>
+        <div class="card">
+          <strong style="color: #ff6b6b;">Command Injection</strong>
+          <p style="font-size: 0.9em; color: #aaa;">Image processing</p>
+        </div>
+        <div class="card">
+          <strong style="color: #ff6b6b;">SSTI</strong>
+          <p style="font-size: 0.9em; color: #aaa;">Admin templates</p>
+        </div>
+        <div class="card">
+          <strong style="color: #ff6b6b;">SSRF</strong>
+          <p style="font-size: 0.9em; color: #aaa;">URL fetch, webhooks</p>
+        </div>
+        <div class="card">
+          <strong style="color: #ff6b6b;">Info Disclosure</strong>
+          <p style="font-size: 0.9em; color: #aaa;">Debug endpoints</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 40px;">
+      <a href="/gallery" class="btn" style="font-size: 1.2em; padding: 15px 40px;">Start Exploring</a>
+    </div>
+  </div>
+` }) %>
